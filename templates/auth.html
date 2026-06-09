@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebShield Portal - Access Authentication</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: rgba(20, 28, 47, 0.6);
+            --border-color: rgba(56, 189, 248, 0.15);
+            --neon-blue: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--bg-dark) 70%);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .brand-logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        .form-panel { display: none; }
+        .form-panel.active { display: block; }
+
+        h2 { font-size: 1.3rem; margin: 0 0 1.5rem 0; font-weight: 600; text-align: center; }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+        }
+
+        button.action-btn {
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+            border: none;
+            color: #090d16;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: transform 0.1s ease, opacity 0.2s;
+        }
+        button.action-btn:hover { opacity: 0.95; }
+        button.action-btn:active { transform: scale(0.98); }
+
+        .switch-prompt {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .switch-link {
+            color: var(--neon-blue);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .switch-link:hover { text-decoration: underline; }
+        
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="brand-header">
+        <div class="brand-logo">WEBSHIELD AI</div>
+        <div class="brand-subtitle">Enterprise Threat Intelligence System</div>
+    </div>
+    
+    <div class="alert-error" id="errorMessage"></div>
+
+    <div id="loginPanel" class="form-panel active">
+        <h2>Account Login</h2>
+        <form id="loginForm">
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="name@company.com" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="action-btn">Sign In to Dashboard</button>
+        </form>
+        <div class="switch-prompt">
+            New to the platform? <span class="switch-link" onclick="toggleAuthPanel('signupPanel')">Create an account</span>
+        </div>
+    </div>
+
+    <div id="signupPanel" class="form-panel">
+        <h2>Register Node</h2>
+        <form id="signupForm">
+            <div class="input-group">
+                <label>Corporate Email</label>
+                <input type="email" id="signupEmail" placeholder="name@company.com" required>
+            </div>
+            <div class="input-group">
+                <label>Access Password</label>
+                <input type="password" id="signupPassword" placeholder="Min. 8 characters" required>
+            </div>
+            <button type="submit" class="action-btn">Generate Free Account</button>
+        </form>
+        <div class="switch-prompt">
+            Already registered? <span class="switch-link" onclick="toggleAuthPanel('loginPanel')">Sign back in</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const errBox = document.getElementById('errorMessage');
+
+    function toggleAuthPanel(panelId) {
+        errBox.style.display = 'none';
+        document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(panelId).classList.add('active');
+    }
+
+    async function handleFormSubmit(e, endpoint, emailId, passwordId) {
+        e.preventDefault();
+        errBox.style.display = 'none';
+        
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: document.getElementById(emailId).value,
+                    password: document.getElementById(passwordId).value
+                })
+            });
+            const data = await response.json();
+            if (data.success) {
+                window.location.href = data.redirect;
+            } else {
+                errBox.textContent = data.message;
+                errBox.style.display = 'block';
+            }
+        } catch {
+            errBox.textContent = "Server communication failure.";
+            errBox.style.display = 'block';
+        }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => 
+        handleFormSubmit(e, '/api/login', 'loginEmail', 'loginPassword'));
+        
+    document.getElementById('signupForm').addEventListener('submit', (e) => 
+        handleFormSubmit(e, '/api/signup', 'signupEmail', 'signupPassword'));
+</script>
+
+</body>
+</html>

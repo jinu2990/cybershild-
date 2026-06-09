@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield </title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: rgba(20, 28, 47, 0.45);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --neon-blue: #38bdf8;
+            --secure-green: #10b981;
+            --danger-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--bg-dark) 75%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 3rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .dashboard-wrapper {
+            width: 100%;
+            max-width: 850px;
+        }
+
+        /* Navigation Feature Tab Switcher Component */
+        .feature-navigation {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 0.4rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        .nav-pill {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.75rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-pill.active {
+            background: var(--panel-bg);
+            color: var(--neon-blue);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border: 1px solid rgba(56, 189, 248, 0.1);
+        }
+
+        /* Input Card Layouts */
+        .search-container {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            padding: 1.75rem;
+            border-radius: 14px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .mode-panel { display: none; }
+        .mode-panel.active { display: block; }
+
+        .input-row { display: flex; gap: 1rem; }
+        input[type="text"] {
+            flex: 1; padding: 0.85rem 1.25rem;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px; color: white; font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        input[type="text"]:focus { outline: none; border-color: var(--neon-blue); }
+
+        /* Premium Drag and Drop Upload Area Component CSS */
+        .drop-zone {
+            border: 2px dashed rgba(255,255,255,0.1);
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 10px; padding: 2rem;
+            text-align: center; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .drop-zone:hover { border-color: var(--neon-blue); background: rgba(56, 189, 248, 0.02); }
+        .drop-zone p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+        .drop-zone span { font-size: 0.8rem; color: #475569; display: block; margin-top: 0.4rem; }
+
+        button.action-btn {
+            background: var(--neon-blue); color: #090d16; border: none;
+            padding: 0 2rem; font-size: 0.95rem; font-weight: 700;
+            border-radius: 8px; cursor: pointer; transition: opacity 0.15s;
+        }
+        button.action-btn:hover { opacity: 0.9; }
+        
+        #fileSubmitBtn { width: 100%; margin-top: 1rem; padding: 0.85rem; }
+
+        /* Core Result Dashboard Output Panel HTML Rendering styling */
+        .output-card {
+            background: var(--panel-bg); backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color); border-radius: 14px;
+            padding: 2.5rem; box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+            display: none;
+        }
+
+        .output-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 1.75rem; margin-bottom: 2rem;
+        }
+        .header-meta { display: flex; align-items: center; gap: 1.25rem; }
+        .status-badge-icon {
+            width: 46px; height: 46px; border-radius: 10px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.4rem; font-weight: 800;
+        }
+        .status-badge-icon.safe { background: rgba(16, 185, 129, 0.15); color: var(--secure-green); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .status-badge-icon.danger { background: rgba(239, 68, 68, 0.15); color: var(--danger-red); border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        .title-group h3 { margin: 0; font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.75rem; }
+        .pill-chip { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 6px; text-transform: uppercase; font-weight: 800; }
+        .pill-chip.safe { background: rgba(16, 185, 129, 0.2); color: var(--secure-green); }
+        .pill-chip.danger { background: rgba(239, 68, 68, 0.2); color: var(--danger-red); }
+
+        .target-sub-text { margin: 0.35rem 0 0 0; color: var(--text-muted); font-size: 0.95rem; word-break: break-all; }
+
+        .score-box { text-align: right; }
+        .score-display-value { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+        .score-display-value.safe { color: var(--secure-green); }
+        .score-display-value.danger { color: var(--danger-red); }
+        .score-sub-label { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.08em; margin-top: 0.4rem; font-weight: 600; }
+
+        /* Quad Info Grid */
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .grid-node { background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255,255,255,0.04); padding: 1.25rem; border-radius: 10px; }
+        .grid-node-label { font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.06em; margin-bottom: 0.4rem; font-weight: 600; }
+        .grid-node-value { font-size: 1.05rem; font-weight: 600; }
+        
+        .insight-narrative { color: #94a3b8; font-size: 0.95rem; line-height: 1.6; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1.5rem; }
+        .spinner-loader { text-align: center; color: var(--text-muted); font-size: 0.9rem; display: none; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+    <div class="feature-navigation">
+        <button class="nav-pill active" id="urlTabBtn" onclick="switchFeatureMode('url')">Network URL Diagnostics</button>
+        <button class="nav-pill" id="fileTabBtn" onclick="switchFeatureMode('file')">Cryptographic Binary Deep-Scan</button>
+    </div>
+
+    <div class="search-container">
+        <div id="urlInterfacePanel" class="mode-panel active">
+            <form id="urlActionForm">
+                <div class="input-row">
+                    <input type="text" id="urlQueryInput" placeholder="Enter remote destination network link..." required>
+                    <button type="submit" class="action-btn">Scan URL</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="fileInterfacePanel" class="mode-panel">
+            <form id="fileActionForm">
+                <div class="drop-zone" onclick="document.getElementById('fileAttachmentInput').click()">
+                    <p id="dropZonePrompt">Click to browse or drop target file execution node here</p>
+                    <span id="dropZoneSubText">Binary payload data size limit: 50MB</span>
+                    <input type="file" id="fileAttachmentInput" style="display:none;">
+                </div>
+                <button type="submit" class="action-btn" id="fileSubmitBtn">Initialize Integrity Deep-Scan</button>
+            </form>
+        </div>
+        
+        <div id="loadingIndicator" class="spinner-loader">Running core architecture sandboxed analysis...</div>
+    </div>
+
+    <div class="output-card" id="metricsDisplayBoard">
+        <div class="output-header">
+            <div class="header-meta">
+                <div class="status-badge-icon" id="iconBox">✓</div>
+                <div>
+                    <h3 id="panelStatusHeader">
+                        No threats detected 
+                        <span class="pill-chip safe" id="statusPill">Safe</span>
+                    </h3>
+                    <p class="target-sub-text" id="outputTargetString">https://example.com</p>
+                </div>
+            </div>
+            <div class="score-box">
+                <div class="score-display-value" id="scoreNum">00</div>
+                <div class="score-sub-label">RISK SCORE</div>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="grid-node">
+                <div class="grid-node-label" id="lblMetric1">Metric Row 1</div>
+                <div class="grid-node-value" id="valMetric1">Data</div>
+            </div>
+            <div class="grid-node">
+                <div class="grid-node-label" id="lblMetric2">Metric Row 2</div>
+                <div class="grid-node-value" id="valMetric2">Data</div>
+            </div>
+            <div class="grid-node">
+                <div class="grid-node-label" id="lblMetric3">Metric Row 3</div>
+                <div class="grid-node-value" id="valMetric3">Data</div>
+            </div>
+            <div class="grid-node">
+                <div class="grid-node-label" id="lblMetric4">Metric Row 4</div>
+                <div class="grid-node-value" id="valMetric4">Data</div>
+            </div>
+        </div>
+
+        <div class="insight-narrative" id="narrativeBox">
+            Engine structural evaluation report overview text block.
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeMode = 'url';
+    const loader = document.getElementById('loadingIndicator');
+    const board = document.getElementById('metricsDisplayBoard');
+    const fileInput = document.getElementById('fileAttachmentInput');
+    const dropPrompt = document.getElementById('dropZonePrompt');
+
+    function switchFeatureMode(mode) {
+        activeMode = mode;
+        board.style.display = 'none';
+        loader.style.display = 'none';
+        
+        document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+        
+        if(mode === 'url') {
+            document.getElementById('urlTabBtn').classList.add('active');
+            document.getElementById('urlInterfacePanel').classList.add('active');
+        } else {
+            document.getElementById('fileTabBtn').classList.add('active');
+            document.getElementById('fileInterfacePanel').classList.add('active');
+        }
+    }
+
+    // Capture file attachment configuration change event
+    fileInput.addEventListener('change', () => {
+        if(fileInput.files.length > 0) {
+            dropPrompt.textContent = `Target File Locked: ${fileInput.files[0].name}`;
+            dropPrompt.style.color = "var(--neon-blue)";
+        }
+    });
+
+    function bindDiagnosticOutput(data) {
+        if (data.error) { alert(data.error); return; }
+        
+        document.getElementById('outputTargetString').textContent = data.target;
+        document.getElementById('scoreNum').textContent = data.risk_score;
+        document.getElementById('narrativeBox').textContent = data.summary;
+        
+        // Dynamic labels update based on active engine feature mode
+        if (activeMode === 'url') {
+            document.getElementById('lblMetric1').textContent = "SSL Certificate";
+            document.getElementById('lblMetric2').textContent = "Redirect Chains";
+            document.getElementById('lblMetric3').textContent = "Brand Impersonation";
+            document.getElementById('lblMetric4').textContent = "Typosquatting Risk";
+        } else {
+            document.getElementById('lblMetric1').textContent = "Binary Integrity";
+            document.getElementById('lblMetric2').textContent = "Payload Diagnostics";
+            document.getElementById('lblMetric3').textContent = "Signature Cross-Match";
+            document.getElementById('lblMetric4').textContent = "Static Signature Trace";
+        }
+
+        document.getElementById('valMetric1').textContent = data.metrics.m1;
+        document.getElementById('valMetric2').textContent = data.metrics.m2;
+        document.getElementById('valMetric3').textContent = data.metrics.m3;
+        document.getElementById('valMetric4').textContent = data.metrics.m4;
+
+        const isSafe = data.status === "SAFE";
+        const themeClass = isSafe ? 'safe' : 'danger';
+
+        document.getElementById('scoreNum').className = `score-display-value ${themeClass}`;
+        document.getElementById('iconBox').className = `status-badge-icon ${themeClass}`;
+        document.getElementById('iconBox').textContent = isSafe ? "✓" : "✗";
+        
+        document.getElementById('panelStatusHeader').innerHTML = `
+            ${isSafe ? 'Threat analysis clear' : 'Malicious anomalies detected'} 
+            <span class="pill-chip ${themeClass}">${data.status}</span>
+        `;
+
+        // Style the status values conditionally based on safety levels
+        document.getElementById('valMetric1').className = `grid-node-value ${isSafe ? 'safe' : 'danger'}`;
+        document.getElementById('valMetric2').className = `grid-node-value ${isSafe ? 'safe' : 'danger'}`;
+        document.getElementById('valMetric3').className = `grid-node-value ${isSafe ? 'safe' : 'danger'}`;
+        document.getElementById('valMetric4').className = `grid-node-value ${isSafe ? 'safe' : 'danger'}`;
+
+        board.style.display = 'block';
+    }
+
+    // Form execution submit pipeline for URLs
+    document.getElementById('urlActionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loader.style.display = 'block'; board.style.display = 'none';
+        try {
+            const res = await fetch('/scan-url', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: document.getElementById('urlQueryInput').value })
+            });
+            bindDiagnosticOutput(await res.json());
+        } catch { alert("Connection trace dropped."); }
+        loader.style.display = 'none';
+    });
+
+    // Form execution submit pipeline for Files
+    document.getElementById('fileActionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if(fileInput.files.length === 0) return alert("Attach a file element node first.");
+        
+        loader.style.display = 'block'; board.style.display = 'none';
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        try {
+            const res = await fetch('/scan-file', { method: 'POST', body: formData });
+            bindDiagnosticOutput(await res.json());
+        } catch { alert("File scanning stream connection interrupted."); }
+        loader.style.display = 'none';
+    });
+</script>
+</body>
+</html>
